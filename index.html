@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>高校生物基礎 重要用語マスター！4択クエスト</title>
+<title>高校理科基礎（生物基礎・地学基礎）4択クエスト</title>
 <style>
   :root {
     --primary: #FF6B6B;
@@ -20,6 +20,13 @@
     --text-light: #636E72;
     --correct: #00B894;
     --wrong: #D63031;
+    --header-grad-1: #FF6B6B;
+    --header-grad-2: #FF8E53;
+  }
+
+  body.earth-theme {
+    --header-grad-1: #0984E3;
+    --header-grad-2: #00CEC9;
   }
 
   * {
@@ -37,6 +44,11 @@
     align-items: center;
     padding: 16px;
     color: var(--text);
+    transition: background 0.4s ease;
+  }
+
+  body.earth-theme {
+    background: linear-gradient(135deg, #81ECEC 0%, #74B9FF 100%);
   }
 
   .app-container {
@@ -51,15 +63,16 @@
   }
 
   header {
-    background: linear-gradient(90deg, var(--primary), #FF8E53);
+    background: linear-gradient(90deg, var(--header-grad-1), var(--header-grad-2));
     color: white;
-    padding: 20px;
+    padding: 18px 20px 14px;
     text-align: center;
     position: relative;
+    transition: background 0.3s ease;
   }
 
   header h1 {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
     font-weight: 900;
     letter-spacing: 0.05em;
     text-shadow: 2px 2px 0px rgba(0,0,0,0.15);
@@ -69,6 +82,43 @@
     font-size: 0.85rem;
     margin-top: 4px;
     opacity: 0.95;
+  }
+
+  /* 科目切り替えタブ */
+  .subject-tabs {
+    display: flex;
+    background: rgba(0, 0, 0, 0.15);
+    padding: 4px;
+    border-radius: 14px;
+    margin-top: 12px;
+    gap: 6px;
+  }
+
+  .subject-tab {
+    flex: 1;
+    border: none;
+    padding: 10px 8px;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 900;
+    cursor: pointer;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.85);
+    transition: all 0.2s;
+  }
+
+  .subject-tab.active {
+    background: white;
+    color: var(--text);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .subject-tab.active.bio {
+    color: #EE5253;
+  }
+
+  .subject-tab.active.earth {
+    color: #0984E3;
   }
 
   .screen {
@@ -415,6 +465,22 @@
     flex-shrink: 0;
   }
 
+  .reset-box {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px dashed #DFE6E9;
+    text-align: center;
+  }
+
+  .reset-link {
+    background: none;
+    border: none;
+    color: var(--text-light);
+    font-size: 0.8rem;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
   @keyframes bounce {
     0%, 100% { transform: scale(1); }
     50% { transform: scale(1.06); }
@@ -436,8 +502,12 @@
 
 <div class="app-container">
   <header>
-    <h1>🧬 高校生物基礎 4択クエスト</h1>
-    <p>説明文を読んで正しい用語をゲットしよう！</p>
+    <h1 id="app-title">🧬 高校生物基礎 4択クエスト</h1>
+    <p id="app-subtitle">説明文を読んで正しい用語をゲットしよう！</p>
+    <div class="subject-tabs" id="subject-tabs">
+      <button class="subject-tab bio active" id="tab-bio" onclick="switchSubject('bio')">🧬 生物基礎</button>
+      <button class="subject-tab earth" id="tab-earth" onclick="switchSubject('earth')">🌏 地学基礎</button>
+    </div>
   </header>
 
   <!-- 1. ホーム画面 -->
@@ -463,12 +533,7 @@
 
     <div class="unit-select-area">
       <label for="unit-selector">📚 単元を選んで挑戦する</label>
-      <select id="unit-selector">
-        <option value="生物の特徴">1. 生物の特徴</option>
-        <option value="遺伝子とその働き">2. 遺伝子とその働き</option>
-        <option value="生物の体内環境の維持">3. 生物の体内環境の維持</option>
-        <option value="生物の多様性と生態系">4. 生物の多様性と生態系</option>
-      </select>
+      <select id="unit-selector"></select>
       <button class="btn btn-secondary" style="margin-bottom:0;" onclick="startQuiz('unit')">
         この単元でスタート！
       </button>
@@ -531,28 +596,27 @@
 
   <!-- 4. 単語追加・一覧画面 -->
   <div id="add-screen" class="screen">
-    <h2 style="font-size:1.15rem; margin-bottom:12px; color:var(--purple-dark);">✏️ 新しい用語を登録する</h2>
+    <h2 id="add-screen-title" style="font-size:1.15rem; margin-bottom:12px; color:var(--purple-dark);">✏️ 新しい用語を登録する</h2>
 
     <label for="new-unit" style="font-size:0.85rem; font-weight:bold;">単元名</label>
-    <select id="new-unit">
-      <option value="生物の特徴">生物の特徴</option>
-      <option value="遺伝子とその働き">遺伝子とその働き</option>
-      <option value="生物の体内環境の維持">生物の体内環境の維持</option>
-      <option value="生物の多様性と生態系">生物の多様性と生態系</option>
-    </select>
+    <select id="new-unit"></select>
 
     <label for="new-term" style="font-size:0.85rem; font-weight:bold;">用語（正解になる言葉）</label>
     <input type="text" id="new-term" placeholder="例：リボソーム">
 
     <label for="new-desc" style="font-size:0.85rem; font-weight:bold;">説明文（問題文）</label>
-    <textarea id="new-desc" rows="3" placeholder="例：mRNAの塩基配列の情報をもとに、タンパク質を合成する場となる構造体。"></textarea>
+    <textarea id="new-desc" rows="3" placeholder="例：説明文を入力してください。"></textarea>
 
     <button class="btn btn-secondary" onclick="addNewWord()">
       ＋ この単語を登録する
     </button>
 
-    <h3 style="font-size:1rem; margin-top:20px; margin-bottom:8px;">📖 登録済みの単語一覧</h3>
+    <h3 style="font-size:1rem; margin-top:20px; margin-bottom:8px;">📖 登録済みの単語一覧（<span id="list-count">0</span>語）</h3>
     <div class="word-list-container" id="registered-word-list"></div>
+
+    <div class="reset-box">
+      <button class="reset-link" onclick="resetToDefault()">初期データ（50語）にリセットする</button>
+    </div>
 
     <button class="btn btn-gray" style="margin-top:16px;" onclick="goHome()">
       戻る
@@ -561,38 +625,157 @@
 </div>
 
 <script>
-// 初期データ（学習指導要領解説「生物基礎」重要用語20選）
-const DEFAULT_WORDS = [
-  // 1. 生物の特徴
-  { id: 1, unit: "生物の特徴", term: "細胞", desc: "すべての生物の体をつくる基本単位であり、構造および機能の単位。" },
-  { id: 2, unit: "生物の特徴", term: "真核生物", desc: "核膜に包まれた明確な核をもち、ミトコンドリアなどの細胞小器官が発達している生物。" },
-  { id: 3, unit: "生物の特徴", term: "原核生物", desc: "明確な核をもたず、DNAが細胞質基質中に存在する生物。大腸菌やシアノバクテリアなどが該当する。" },
-  { id: 4, unit: "生物の特徴", term: "ミトコンドリア", desc: "酸素を用いて有機物を分解し、生命活動に必要なエネルギー（ATP）を取り出す呼吸の場となる細胞小器官。" },
-  { id: 5, unit: "生物の特徴", term: "葉緑体", desc: "植物細胞などにみられ、光エネルギーを利用して有機物を合成する光合成の場となる細胞小器官。" },
-  { id: 6, unit: "生物の特徴", term: "ATP（アデノシン三リン酸）", desc: "アデニン・リボース・3つのリン酸が結合した物質で、エネルギーの受け渡しをする「エネルギーの通貨」と呼ばれる。" },
-  { id: 7, unit: "生物の特徴", term: "酵素", desc: "生体内の化学反応を促進する触媒として働くタンパク質。特定の物質だけに作用する基質特異性をもつ。" },
+// 科目ごとの設定と初期データ（学習指導要領解説「生物基礎」「地学基礎」重要用語 各50選）
+const SUBJECT_CONFIG = {
+  bio: {
+    name: "生物基礎",
+    title: "🧬 高校生物基礎 4択クエスト",
+    placeholderTerm: "例：リボソーム",
+    placeholderDesc: "例：mRNAの塩基配列の情報をもとに、タンパク質を合成する場となる構造体。",
+    units: [
+      "生物の特徴",
+      "遺伝子とその働き",
+      "生物の体内環境の維持",
+      "生物の多様性と生態系"
+    ],
+    defaultWords: [
+      // 1. 生物の特徴（13語）
+      { id: 101, unit: "生物の特徴", term: "細胞", desc: "すべての生物の体をつくる基本単位であり、構造および機能の単位。" },
+      { id: 102, unit: "生物の特徴", term: "真核生物", desc: "核膜に包まれた明確な核をもち、ミトコンドリアなどの細胞小器官が発達している生物。" },
+      { id: 103, unit: "生物の特徴", term: "原核生物", desc: "明確な核をもたず、DNAが細胞質基質中に存在する生物。大腸菌やシアノバクテリアなどが該当する。" },
+      { id: 104, unit: "生物の特徴", term: "ミトコンドリア", desc: "酸素を用いて有機物を分解し、生命活動に必要なエネルギー（ATP）を取り出す呼吸の場となる細胞小器官。" },
+      { id: 105, unit: "生物の特徴", term: "葉緑体", desc: "植物細胞などにみられ、光エネルギーを利用して有機物を合成する光合成の場となる細胞小器官。" },
+      { id: 106, unit: "生物の特徴", term: "細胞壁", desc: "植物細胞などの細胞膜の外側を覆う構造で、セルロースなどを主成分とし、細胞の形を保つ役割をもつ。" },
+      { id: 107, unit: "生物の特徴", term: "液胞", desc: "植物細胞で特に発達する袋状の細胞小器官で、内部に細胞液を含み、浸透圧の調節や物質の貯蔵に関わる。" },
+      { id: 108, unit: "生物の特徴", term: "共生説", desc: "ミトコンドリアや葉緑体は、かつて独立して生活していた好気性細菌やシアノバクテリアが細胞内に共生して生じたとする説。" },
+      { id: 109, unit: "生物の特徴", term: "ATP（アデノシン三リン酸）", desc: "アデニン・リボース・3つのリン酸が結合した物質で、エネルギーの受け渡しをする「エネルギーの通貨」と呼ばれる。" },
+      { id: 110, unit: "生物の特徴", term: "代謝", desc: "生体内で起こるすべての化学反応の総称で、単純な物質から複雑な物質を合成する同化と、分解する異化に分けられる。" },
+      { id: 111, unit: "生物の特徴", term: "酵素", desc: "生体内の化学反応を促進する触媒として働くタンパク質。特定の物質だけに作用する基質特異性をもつ。" },
+      { id: 112, unit: "生物の特徴", term: "基質特異性", desc: "酵素の立体構造に適合する特定の物質（基質）とだけ結合して化学反応を促進する性質。" },
+      { id: 113, unit: "生物の特徴", term: "最適温度", desc: "酵素の働き（反応速度）が最も高くなる温度。ヒトの多くの酵素では約35〜40℃付近にある。" },
 
-  // 2. 遺伝子とその働き
-  { id: 8, unit: "遺伝子とその働き", term: "DNA（デオキシリボ核酸）", desc: "遺伝子の本体である核酸。二重らせん構造をとり、A・T・G・Cの4種類の塩基配列によって遺伝情報を記録する。" },
-  { id: 9, unit: "遺伝子とその働き", term: "ゲノム", desc: "その生物が生命活動を営むために必要な1セットの遺伝情報全体。" },
-  { id: 10, unit: "遺伝子とその働き", term: "体細胞分裂", desc: "1つの母細胞が分裂して、同じ遺伝情報をもつ2つの娘細胞ができる分裂。生物の成長や組織の修復に関わる。" },
-  { id: 11, unit: "遺伝子とその働き", term: "転写", desc: "核内でDNAの塩基配列を鋳型として、相補的な塩基配列をもつmRNA（伝令RNA）が合成される過程。" },
-  { id: 12, unit: "遺伝子とその働き", term: "翻訳", desc: "リボソームにおいて、mRNAの塩基配列（コドン）の情報をもとにアミノ酸が配列され、タンパク質が合成される過程。" },
+      // 2. 遺伝子とその働き（12語）
+      { id: 114, unit: "遺伝子とその働き", term: "DNA（デオキシリボ核酸）", desc: "遺伝子の本体である核酸。二重らせん構造をとり、A・T・G・Cの4種類の塩基配列によって遺伝情報を記録する。" },
+      { id: 115, unit: "遺伝子とその働き", term: "ヌクレオチド", desc: "リン酸・糖・塩基の3つの成分が結合した、DNAやRNAを構成する基本単位。" },
+      { id: 116, unit: "遺伝子とその働き", term: "塩基の相補性", desc: "DNAの二重らせんにおいて、A（アデニン）とT（チミン）、G（グアニン）とC（シトシン）が必ず対になって結合する性質。" },
+      { id: 117, unit: "遺伝子とその働き", term: "ゲノム", desc: "その生物が生命活動を営むために必要な1セットの遺伝情報全体。" },
+      { id: 118, unit: "遺伝子とその働き", term: "細胞周期", desc: "分裂によって生じた細胞が成長し、DNAを複製して再び分裂するまでの周期。間期と分裂期（M期）からなる。" },
+      { id: 119, unit: "遺伝子とその働き", term: "体細胞分裂", desc: "1つの母細胞が分裂して、同じ遺伝情報をもつ2つの娘細胞ができる分裂。生物の成長や組織の修復に関わる。" },
+      { id: 120, unit: "遺伝子とその働き", term: "染色体", desc: "細胞分裂の際に、DNAがタンパク質（ヒストン）に巻き付いて凝縮し、棒状などの構造として観察されるもの。" },
+      { id: 121, unit: "遺伝子とその働き", term: "セントラルドグマ", desc: "遺伝情報が「DNA →（転写）→ RNA →（翻訳）→ タンパク質」へと一方向に流れるという分子生物学の基本原則。" },
+      { id: 122, unit: "遺伝子とその働き", term: "転写", desc: "核内でDNAの塩基配列を鋳型として、相補的な塩基配列をもつmRNA（伝令RNA）が合成される過程。" },
+      { id: 123, unit: "遺伝子とその働き", term: "翻訳", desc: "リボソームにおいて、mRNAの塩基配列（コドン）の情報をもとにアミノ酸が配列され、タンパク質が合成される過程。" },
+      { id: 124, unit: "遺伝子とその働き", term: "コドン", desc: "mRNA上の連続した3つの塩基の並びで、1つのアミノ酸などを指定する遺伝暗号の単位。" },
+      { id: 125, unit: "遺伝子とその働き", term: "細胞の分化", desc: "受精卵から分裂した細胞が、それぞれ特定の形や働きをもつ組織・器官の細胞へと変化していくこと。" },
 
-  // 3. 生物の体内環境の維持
-  { id: 13, unit: "生物の体内環境の維持", term: "恒常性（ホメオスタシス）", desc: "外部環境が変化しても、体内の状態（体温・血糖濃度・体液の浸透圧など）を一定に保とうとする性質。" },
-  { id: 14, unit: "生物の体内環境の維持", term: "自律神経系", desc: "意志とは無関係に内臓や血管の働きを調節する神経系で、交感神経と副交感神経が拮抗的に働く。" },
-  { id: 15, unit: "生物の体内環境の維持", term: "ホルモン", desc: "内分泌腺から血液中に分泌され、特定の標的器官に運ばれて微量で生理作用を調節する物質。" },
-  { id: 16, unit: "生物の体内環境の維持", term: "インスリン", desc: "すい臓のランゲルハンス島B細胞から分泌され、細胞へのグルコース取り込みを促進して血糖濃度を下げる唯一のホルモン。" },
-  { id: 17, unit: "生物の体内環境の維持", term: "適応免疫（獲得免疫）", desc: "侵入した特定の異物（抗原）を認識し、リンパ球（T細胞やB細胞）が働いて排除する高度な免疫のしくみ。" },
+      // 3. 生物の体内環境の維持（13語）
+      { id: 126, unit: "生物の体内環境の維持", term: "恒常性（ホメオスタシス）", desc: "外部環境が変化しても、体内の状態（体温・血糖濃度・体液の浸透圧など）を一定に保とうとする性質。" },
+      { id: 127, unit: "生物の体内環境の維持", term: "組織液", desc: "毛細血管からしみ出た血しょうの一部で、細胞と細胞のまわりを満たし、物質交換の仲立ちをする体液。" },
+      { id: 128, unit: "生物の体内環境の維持", term: "ヘモグロビン", desc: "赤血球に含まれる鉄を含んだタンパク質で、酸素濃度が高い肺で酸素と結合し、低い組織で酸素を離す性質をもつ。" },
+      { id: 129, unit: "生物の体内環境の維持", term: "ネフロン（腎単位）", desc: "腎臓で尿を生成する基本単位。糸球体・ボーマンのうからなる腎小体と、それに続く細尿管（腎細管）で構成される。" },
+      { id: 130, unit: "生物の体内環境の維持", term: "再吸収", desc: "腎小体でろ過された原尿が細尿管を通る間に、グルコースや必要な水分・無機塩類が毛細血管へ取り戻される働き。" },
+      { id: 131, unit: "生物の体内環境の維持", term: "自律神経系", desc: "意志とは無関係に内臓や血管の働きを調節する神経系で、交感神経と副交感神経が拮抗的に働く。" },
+      { id: 132, unit: "生物の体内環境の維持", term: "視床下部", desc: "間脳にあり、自律神経系と内分泌系（ホルモン分泌）の最高中枢として体温や血糖濃度などの調節に関わる部位。" },
+      { id: 133, unit: "生物の体内環境の維持", term: "ホルモン", desc: "内分泌腺から血液中に分泌され、特定の標的器官に運ばれて微量で生理作用を調節する物質。" },
+      { id: 134, unit: "生物の体内環境の維持", term: "フィードバック", desc: "ある反応の結果が前の段階に戻って作用し、働きを調節するしくみ。最終産物が分泌を抑える負のフィードバックが多い。" },
+      { id: 135, unit: "生物の体内環境の維持", term: "インスリン", desc: "すい臓のランゲルハンス島B細胞から分泌され、細胞へのグルコース取り込みを促進して血糖濃度を下げる唯一のホルモン。" },
+      { id: 136, unit: "生物の体内環境の維持", term: "グルカゴン", desc: "すい臓のランゲルハンス島A細胞から分泌され、肝臓でのグリコーゲン分解を促進して血糖濃度を上げるホルモン。" },
+      { id: 137, unit: "生物の体内環境の維持", term: "自然免疫", desc: "侵入した異物（病原体など）に対して、種類を問わず食作用などによって素早く排除しようとする生まれつきの免疫。" },
+      { id: 138, unit: "生物の体内環境の維持", term: "適応免疫（獲得免疫）", desc: "侵入した特定の異物（抗原）を認識し、リンパ球（T細胞やB細胞）が働いて排除する高度な免疫のしくみ。" },
 
-  // 4. 生物の多様性と生態系
-  { id: 18, unit: "生物の多様性と生態系", term: "バイオーム（生物群系）", desc: "ある地域に生息する植物や動物などの生物群集をまとめた単位。主に年平均気温と年降水量によって決まる。" },
-  { id: 19, unit: "生物の多様性と生態系", term: "遷移", desc: "ある場所に成立する植生が、時間の経過とともに別の植生へと移り変わっていく現象。" },
-  { id: 20, unit: "生物の多様性と生態系", term: "生態系", desc: "ある地域に生息するすべての生物群集と、それを取り巻く光・水・大気・土壌などの非生物的環境をまとめたシステム。" }
-];
+      // 4. 生物の多様性と生態系（12語）
+      { id: 139, unit: "生物の多様性と生態系", term: "植生", desc: "ある場所に生育している植物の集まり。その地域の気候や土壌などの環境条件を強く反映する。" },
+      { id: 140, unit: "生物の多様性と生態系", term: "陽生植物", desc: "強い光のもとでよく成長する植物。光補償点や光飽和点が高く、遷移の初期に侵入する先駆植物に多い。" },
+      { id: 141, unit: "生物の多様性と生態系", term: "陰生植物", desc: "弱い光のもとでも生育できる植物。光補償点や光飽和点が低く、森林の林床などでも光合成を行える。" },
+      { id: 142, unit: "生物の多様性と生態系", term: "遷移", desc: "ある場所に成立する植生が、時間の経過とともに別の植生へと移り変わっていく現象。" },
+      { id: 143, unit: "生物の多様性と生態系", term: "極相（クライマックス）", desc: "植生の遷移が十分に進行し、それ以上大きな変化がみられなくなった安定した最終段階の森林や群落。" },
+      { id: 144, unit: "生物の多様性と生態系", term: "バイオーム（生物群系）", desc: "ある地域に生息する植物や動物などの生物群集をまとめた単位。主に年平均気温と年降水量によって決まる。" },
+      { id: 145, unit: "生物の多様性と生態系", term: "照葉樹林", desc: "暖温帯に成立し、シイ・カシ・タブノキなど表面にクチクラ層が発達した光沢のある常緑広葉樹からなる森林。" },
+      { id: 146, unit: "生物の多様性と生態系", term: "夏緑樹林", desc: "冷温帯に成立し、ブナやミズナラなど冬季の低温や乾燥に耐えるため秋に落葉する落葉広葉樹からなる森林。" },
+      { id: 147, unit: "生物の多様性と生態系", term: "生態系", desc: "ある地域に生息するすべての生物群集と、それを取り巻く光・水・大気・土壌などの非生物的環境をまとめたシステム。" },
+      { id: 148, unit: "生物の多様性と生態系", term: "生産者", desc: "生態系において、光合成などにより無機物から有機物を合成する緑色植物や植物プランクトンなどの生物群。" },
+      { id: 149, unit: "生物の多様性と生態系", term: "分解者", desc: "生物の遺骸や排出物などの有機物を無機物に分解して生態系内の物質循環を支える、細菌類や菌類などの生物。" },
+      { id: 150, unit: "生物の多様性と生態系", term: "生物濃縮", desc: "環境中の分解されにくい有害物質（DDTや水銀など）が、食物連鎖を通じて上位の栄養段階の生物ほど高濃度に蓄積する現象。" }
+    ]
+  },
+  earth: {
+    name: "地学基礎",
+    title: "🌏 高校地学基礎 4択クエスト",
+    placeholderTerm: "例：アイソスタシー",
+    placeholderDesc: "例：地殻がマントルの上に浮かんで重力的なつり合いを保っている状態。",
+    units: [
+      "地球の概観とプレート運動",
+      "火山と地震",
+      "地球の歴史と古生物の変遷",
+      "大気と海洋",
+      "宇宙の構成"
+    ],
+    defaultWords: [
+      // 1. 地球の概観とプレート運動（10語）
+      { id: 201, unit: "地球の概観とプレート運動", term: "エラトステネス", desc: "古代ギリシャの学者で、夏至の日の太陽の南中高度の差と2地点間の距離から、初めて地球の大きさを計算した。" },
+      { id: 202, unit: "地球の概観とプレート運動", term: "モホロビチッチ不連続面", desc: "地殻とマントルの境界にある地震波の伝わる速度が不連続に変化する面。" },
+      { id: 203, unit: "地球の概観とプレート運動", term: "アイソスタシー", desc: "密度の小さい地殻が、密度の大きいマントルの上に浮かんで重力的なつり合いを保っている状態。" },
+      { id: 204, unit: "地球の概観とプレート運動", term: "リソスフェア（プレート）", desc: "地殻と最上部マントルの一部からなる、地球の表面を覆う硬い岩盤の層。" },
+      { id: 205, unit: "地球の概観とプレート運動", term: "アセノスフェア", desc: "リソスフェアのすぐ下にあり、マントルの一部がわずかに溶けて流動性を帯びている軟らかい層。" },
+      { id: 206, unit: "地球の概観とプレート運動", term: "海嶺", desc: "マントルの上昇流によって新しい海洋プレートが生み出され、左右に拡大していく海底の山脈。" },
+      { id: 207, unit: "地球の概観とプレート運動", term: "海溝", desc: "海洋プレートが大陸プレートなどの下に沈み込む境界にできる、水深6000mを超える細長い海底の溝。" },
+      { id: 208, unit: "地球の概観とプレート運動", term: "トランスフォーム断層", desc: "プレートどうしが互いにすれ違う境界に形成される巨大な横ずれ断層。サンアンドレアス断層が有名。" },
+      { id: 209, unit: "地球の概観とプレート運動", term: "ホットスポット", desc: "プレートの動きとは無関係にマントル深部からマグマが上昇し続ける場所。ハワイ諸島などの火山列をつくる。" },
+      { id: 210, unit: "地球の概観とプレート運動", term: "プルームテクトニクス", desc: "マントル全体規模での巨大な上昇流（ホットプルーム）や下降流（コールドプルーム）によって地球内部の変動を説明する理論。" },
+
+      // 2. 火山と地震（10語）
+      { id: 211, unit: "火山と地震", term: "マグマ", desc: "地球内部の高温によって岩石が溶けてできた流動性のある物質。二酸化ケイ素（SiO2）の割合で粘性が変わる。" },
+      { id: 212, unit: "火山と地震", term: "火砕流", desc: "噴火によって放出された高温の火山灰・軽石・火山ガスなどが一体となって高速で山の斜面を流れ下る現象。" },
+      { id: 213, unit: "火山と地震", term: "カルデラ", desc: "巨大な噴火によって地下のマグマだまりが空洞になり、その上の地面が陥没してできた大きな凹地。" },
+      { id: 214, unit: "火山と地震", term: "深成岩", desc: "マグマが地下深部でゆっくり冷え固まってできた火成岩で、ほぼ同じ大きさの鉱物結晶が集まった等粒状組織をもつ。" },
+      { id: 215, unit: "火山と地震", term: "火山岩", desc: "マグマが地表や地表付近で急に冷え固まってできた火成岩で、斑晶と石基からなる斑状組織をもつ。" },
+      { id: 216, unit: "火山と地震", term: "震源", desc: "地下の岩石が破壊されて地震が最初に発生した場所。その真上の地表の地点は震央と呼ばれる。" },
+      { id: 217, unit: "火山と地震", term: "初期微動継続時間", desc: "地震発生時にP波（縦波）が到達してからS波（横波）が到達するまでの時間。震源までの距離に比例する（大森公式）。" },
+      { id: 218, unit: "火山と地震", term: "マグニチュード", desc: "地震そのものの規模（放出されるエネルギーの大きさ）を表す尺度。値が1増えるとエネルギーは約32倍になる。" },
+      { id: 219, unit: "火山と地震", term: "震度", desc: "ある観測地点における地震の揺れの強さを表す階級。日本では0から7までの10階級に分けられる。" },
+      { id: 220, unit: "火山と地震", term: "液状化現象", desc: "地震の強い振動によって、水分を多く含んだ砂質の地盤が液体のように泥水化して支持力を失う現象。" },
+
+      // 3. 地球の歴史と古生物の変遷（10語）
+      { id: 221, unit: "地球の歴史と古生物の変遷", term: "地層累重の法則", desc: "地層の上下関係が逆転していなければ、下にある地層ほど古く、上にある地層ほど新しいという法則。" },
+      { id: 222, unit: "地球の歴史と古生物の変遷", term: "不整合", desc: "地層が堆積した後に隆起して侵食を受け、再び沈降して新しい地層が堆積したときにできる、時間の連続性が途切れた境界面。" },
+      { id: 223, unit: "地球の歴史と古生物の変遷", term: "示準化石", desc: "特定の地質時代に限って広い地域に繁栄し、地層が堆積した年代を決定するのに役立つ化石（三葉虫・アンモナイトなど）。" },
+      { id: 224, unit: "地球の歴史と古生物の変遷", term: "示相化石", desc: "限られた環境だけに生息し、その地層が堆積した当時の環境（水深や水温など）を推定できる化石（サンゴ・シジミなど）。" },
+      { id: 225, unit: "地球の歴史と古生物の変遷", term: "半減期", desc: "放射性同位体が崩壊して、もとの原子の数が半分に減少するまでにかかる一定の時間。岩石の絶対年代の測定に利用される。" },
+      { id: 226, unit: "地球の歴史と古生物の変遷", term: "ストロマトライト", desc: "先カンブリア時代にシアノバクテリアなどの光合成細菌の活動によって形成された層状の岩石。" },
+      { id: 227, unit: "地球の歴史と古生物の変遷", term: "全球凍結（スノーボールアース）", desc: "先カンブリア時代に地球全体が赤道付近まで厚い氷床に覆われたとされる大規模な寒冷化現象。" },
+      { id: 228, unit: "地球の歴史と古生物の変遷", term: "オゾン層", desc: "大気中の酸素が増えたことで成層圏に形成され、生物に有害な太陽からの紫外線を吸収して陸上進出を可能にした層。" },
+      { id: 229, unit: "地球の歴史と古生物の変遷", term: "エディアカラ生物群", desc: "先カンブリア時代末期に出現した、殻や骨格をもたない軟体性の多細胞動物群の化石。" },
+      { id: 230, unit: "地球の歴史と古生物の変遷", term: "バージェス動物群", desc: "古生代カンブリア紀に爆発的に多様化した、硬い殻や節足をもつ動物群（アノマロカリスなど）の化石。" },
+
+      // 4. 大気と海洋（10語）
+      { id: 231, unit: "大気と海洋", term: "対流圏", desc: "地表から高度約11kmまでの大気の層。上空ほど気温が低く、水蒸気が存在するため雲や雨などの気象現象が起こる。" },
+      { id: 232, unit: "大気と海洋", term: "成層圏", desc: "対流圏の上にある高度約11〜50kmの層。オゾン層が紫外線を吸収するため、上空ほど気温が高くなり大気が安定している。" },
+      { id: 233, unit: "大気と海洋", term: "潜熱", desc: "水が氷から水へ、水から水蒸気へと状態変化するときに吸収または放出される熱エネルギー。" },
+      { id: 234, unit: "大気と海洋", term: "温室効果", desc: "水蒸気や二酸化炭素などの気体が、地表から放出される赤外線を吸収し、再び地表へ放射して地球を暖める働き。" },
+      { id: 235, unit: "大気と海洋", term: "アルベド（反射率）", desc: "天体や地表に入射した太陽放射エネルギーのうち、反射されるエネルギーの割合。氷雪や雲は値が高い。" },
+      { id: 236, unit: "大気と海洋", term: "コリオリの力（転向力）", desc: "地球の自転によって生じる見かけの力。北半球では動く物体の進行方向に対して右向きに働く。" },
+      { id: 237, unit: "大気と海洋", term: "貿易風", desc: "亜熱帯高圧帯から赤道低圧帯（熱帯収束帯）に向かって一年中吹いている東寄りの恒常風。" },
+      { id: 238, unit: "大気と海洋", term: "偏西風", desc: "中緯度の上空を西から東へ向かって吹く強い風で、温帯低気圧や移動性高気圧を西から東へ移動させる。" },
+      { id: 239, unit: "大気と海洋", term: "熱塩循環（深層循環）", desc: "極域で冷却され塩分が高くなって重くなった海水が深層へ沈み込み、数千年かけて世界中の海洋を巡る大循環。" },
+      { id: 240, unit: "大気と海洋", term: "エルニーニョ現象", desc: "太平洋赤道域の日付変更線付近から南米ペルー沿岸にかけて、海面水温が平年より高くなる状態が続く現象。" },
+
+      // 5. 宇宙の構成（10語）
+      { id: 241, unit: "宇宙の構成", term: "太陽風", desc: "太陽のコロナから宇宙空間へ向かって絶えず吹き出している、高温で電離した粒子（プラズマ）の流れ。" },
+      { id: 242, unit: "宇宙の構成", term: "黒点", desc: "太陽の光球面にみられる周囲より温度が低い（約4000℃）ため暗く見える斑点。強い磁場が存在する。" },
+      { id: 243, unit: "宇宙の構成", term: "核融合反応", desc: "太陽の中心部のような超高温・超高圧下で、水素の原子核が融合してヘリウムの原子核になり莫大なエネルギーを放つ反応。" },
+      { id: 244, unit: "宇宙の構成", term: "地球型惑星", desc: "水星・金星・地球・火星のように、主に岩石や金属からなり、小型で密度が大きい太陽系の惑星。" },
+      { id: 245, unit: "宇宙の構成", term: "木星型惑星", desc: "木星・土星・天王星・海王星のように、水素やヘリウムなどのガスや氷を主成分とし、大型で密度が小さい惑星。" },
+      { id: 246, unit: "宇宙の構成", term: "年周視差", desc: "地球が太陽のまわりを公転することによって生じる、近くの恒星の見かけの位置のわずかな変化。恒星までの距離の測定に使う。" },
+      { id: 247, unit: "宇宙の構成", term: "主系列星", desc: "HR図（ヘルツシュプルング・ラッセル図）上で左上から右下に延びる帯状の領域に分布する、安定した時期の恒星。" },
+      { id: 248, unit: "宇宙の構成", term: "天の川銀河（銀河系）", desc: "太陽系が属している約2000億個の恒星からなる渦巻銀河。直径は約10万光年ある。" },
+      { id: 249, unit: "宇宙の構成", term: "ハッブル・ルメートルの法則", desc: "遠い銀河ほど地球から速いスピードで遠ざかっており、その速さは銀河までの距離に比例するという法則。" },
+      { id: 250, unit: "宇宙の構成", term: "ビッグバン", desc: "約138億年前、現在の宇宙が超高温・超高密の火の玉のような状態から急激に膨張して始まったとする理論。" }
+    ]
+  }
+};
 
 // アプリの状態管理
+let currentSubject = 'bio';
 let words = [];
 let weakIds = [];
 let currentQuestions = [];
@@ -602,31 +785,95 @@ let combo = 0;
 let sessionWrongWords = [];
 let isAnswered = false;
 
-// 初期化
-function init() {
-  const savedWords = localStorage.getItem('bio_quiz_words');
-  const savedWeak = localStorage.getItem('bio_quiz_weak');
+function getStorageKeys(subj) {
+  return {
+    wordsKey: `science_quiz_words_${subj}`,
+    weakKey: `science_quiz_weak_${subj}`
+  };
+}
+
+// 科目切り替え
+function switchSubject(subj) {
+  const quizActive = document.getElementById('quiz-screen').classList.contains('active');
+  if (quizActive && !confirm('クイズの途中ですが、科目を切り替えますか？')) {
+    return;
+  }
+
+  currentSubject = subj;
+  localStorage.setItem('science_quiz_last_subject', subj);
+
+  document.getElementById('tab-bio').classList.toggle('active', subj === 'bio');
+  document.getElementById('tab-earth').classList.toggle('active', subj === 'earth');
+  document.body.classList.toggle('earth-theme', subj === 'earth');
+
+  const cfg = SUBJECT_CONFIG[subj];
+  document.getElementById('app-title').textContent = cfg.title;
+  document.getElementById('add-screen-title').textContent = `✏️ ${cfg.name}の新しい用語を登録する`;
+  document.getElementById('new-term').placeholder = cfg.placeholderTerm;
+  document.getElementById('new-desc').placeholder = cfg.placeholderDesc;
+
+  updateUnitSelectors();
+  loadSubjectData();
+  goHome();
+}
+
+function updateUnitSelectors() {
+  const cfg = SUBJECT_CONFIG[currentSubject];
+  const homeSelect = document.getElementById('unit-selector');
+  const addSelect = document.getElementById('new-unit');
+
+  homeSelect.innerHTML = '';
+  addSelect.innerHTML = '';
+
+  cfg.units.forEach((unit, idx) => {
+    const opt1 = document.createElement('option');
+    opt1.value = unit;
+    opt1.textContent = `${idx + 1}. ${unit}`;
+    homeSelect.appendChild(opt1);
+
+    const opt2 = document.createElement('option');
+    opt2.value = unit;
+    opt2.textContent = unit;
+    addSelect.appendChild(opt2);
+  });
+}
+
+function loadSubjectData() {
+  const { wordsKey, weakKey } = getStorageKeys(currentSubject);
+  const savedWords = localStorage.getItem(wordsKey);
+  const savedWeak = localStorage.getItem(weakKey);
 
   if (savedWords) {
     words = JSON.parse(savedWords);
   } else {
-    words = [...DEFAULT_WORDS];
+    words = [...SUBJECT_CONFIG[currentSubject].defaultWords];
     saveWords();
   }
 
   if (savedWeak) {
     weakIds = JSON.parse(savedWeak);
+  } else {
+    weakIds = [];
   }
-
-  updateHomeStats();
 }
 
 function saveWords() {
-  localStorage.setItem('bio_quiz_words', JSON.stringify(words));
+  const { wordsKey } = getStorageKeys(currentSubject);
+  localStorage.setItem(wordsKey, JSON.stringify(words));
 }
 
 function saveWeakIds() {
-  localStorage.setItem('bio_quiz_weak', JSON.stringify(weakIds));
+  const { weakKey } = getStorageKeys(currentSubject);
+  localStorage.setItem(weakKey, JSON.stringify(weakIds));
+}
+
+// 初期化
+function init() {
+  const lastSubj = localStorage.getItem('science_quiz_last_subject');
+  if (lastSubj === 'earth' || lastSubj === 'bio') {
+    currentSubject = lastSubj;
+  }
+  switchSubject(currentSubject);
 }
 
 function showScreen(screenId) {
@@ -660,7 +907,6 @@ function updateHomeStats() {
   }
 }
 
-// 配列シャッフル関数
 function shuffle(array) {
   const arr = [...array];
   for (let i = arr.length - 1; i > 0; i--) {
@@ -670,7 +916,6 @@ function shuffle(array) {
   return arr;
 }
 
-// クイズ開始
 function startQuiz(mode) {
   if (words.length < 4) {
     alert("4択クイズを作るには、最低4つ以上の単語登録が必要です！");
@@ -703,7 +948,6 @@ function startQuiz(mode) {
   renderQuestion();
 }
 
-// 問題表示
 function renderQuestion() {
   isAnswered = false;
   const q = currentQuestions[currentIndex];
@@ -720,7 +964,7 @@ function renderQuestion() {
     comboEl.style.display = 'none';
   }
 
-  document.getElementById('q-unit').textContent = `【単元】${q.unit}`;
+  document.getElementById('q-unit').textContent = `【${SUBJECT_CONFIG[currentSubject].name}】${q.unit}`;
   document.getElementById('q-text').textContent = q.desc;
 
   const fb = document.getElementById('feedback-box');
@@ -742,7 +986,6 @@ function renderQuestion() {
   });
 }
 
-// 回答チェック
 function checkAnswer(selected, correctWord, clickedBtn) {
   if (isAnswered) return;
   isAnswered = true;
@@ -792,7 +1035,6 @@ function checkAnswer(selected, correctWord, clickedBtn) {
   }
 }
 
-// 次の問題へ
 function nextQuestion() {
   currentIndex++;
   if (currentIndex < currentQuestions.length) {
@@ -802,7 +1044,6 @@ function nextQuestion() {
   }
 }
 
-// 結果画面表示
 function showResult() {
   document.getElementById('progress-bar').style.width = '100%';
   showScreen('result-screen');
@@ -810,10 +1051,11 @@ function showResult() {
   document.getElementById('res-correct').textContent = score;
   document.getElementById('res-total').textContent = currentQuestions.length;
 
+  const subjName = SUBJECT_CONFIG[currentSubject].name;
   const rate = score / currentQuestions.length;
   const msgEl = document.getElementById('res-message');
   if (rate === 1) {
-    msgEl.textContent = '🏆 パーフェクト！生物基礎マスターだ！';
+    msgEl.textContent = `🏆 パーフェクト！${subjName}マスターだ！`;
   } else if (rate >= 0.7) {
     msgEl.textContent = '🎉 素晴らしい成績！あと少しで完璧！';
   } else {
@@ -837,7 +1079,6 @@ function showResult() {
   }
 }
 
-// 新規単語の追加
 function addNewWord() {
   const unit = document.getElementById('new-unit').value;
   const term = document.getElementById('new-term').value.trim();
@@ -861,13 +1102,13 @@ function addNewWord() {
   document.getElementById('new-term').value = '';
   document.getElementById('new-desc').value = '';
 
-  alert(`「${term}」を登録しました！`);
+  alert(`「${term}」を${SUBJECT_CONFIG[currentSubject].name}に登録しました！`);
   renderWordList();
 }
 
-// 登録単語一覧の描画
 function renderWordList() {
   const listEl = document.getElementById('registered-word-list');
+  document.getElementById('list-count').textContent = words.length;
   listEl.innerHTML = '';
 
   words.forEach(w => {
@@ -885,7 +1126,6 @@ function renderWordList() {
   });
 }
 
-// 単語削除
 function deleteWord(id) {
   if (words.length <= 4) {
     alert('4択クイズを維持するため、単語は最低4つ必要です！');
@@ -898,7 +1138,18 @@ function deleteWord(id) {
   }
 }
 
-// アプリ起動
+function resetToDefault() {
+  const subjName = SUBJECT_CONFIG[currentSubject].name;
+  if (confirm(`${subjName}の単語リストと学習履歴を初期状態（50語）に戻しますか？`)) {
+    words = [...SUBJECT_CONFIG[currentSubject].defaultWords];
+    weakIds = [];
+    saveWords();
+    saveWeakIds();
+    renderWordList();
+    alert('初期データ（50語）にリセットしました！');
+  }
+}
+
 init();
 </script>
 </body>
