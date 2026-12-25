@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高校生物基礎 重要用語マスター！4択クエスト</title>
+<style>
+  :root {
+    --primary: #FF6B6B;
+    --primary-dark: #EE5253;
+    --secondary: #4ECDC4;
+    --secondary-dark: #1DD1A1;
+    --accent: #FFE66D;
+    --accent-dark: #FECA57;
+    --purple: #A29BFE;
+    --purple-dark: #6C5CE7;
+    --bg: #F0F4F8;
+    --card: #FFFFFF;
+    --text: #2D3436;
+    --text-light: #636E72;
+    --correct: #00B894;
+    --wrong: #D63031;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', 'Yu Gothic', sans-serif;
+  }
+
+  body {
+    background: linear-gradient(135deg, #74EBD5 0%, #9FACE6 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    color: var(--text);
+  }
+
+  .app-container {
+    background: var(--card);
+    width: 100%;
+    max-width: 600px;
+    border-radius: 24px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    position: relative;
+    border: 4px solid #FFF;
+  }
+
+  header {
+    background: linear-gradient(90deg, var(--primary), #FF8E53);
+    color: white;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  header h1 {
+    font-size: 1.4rem;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-shadow: 2px 2px 0px rgba(0,0,0,0.15);
+  }
+
+  header p {
+    font-size: 0.85rem;
+    margin-top: 4px;
+    opacity: 0.95;
+  }
+
+  .screen {
+    padding: 24px;
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .screen.active {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .stats-box {
+    display: flex;
+    justify-content: space-around;
+    background: #F8F9FA;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 24px;
+    border: 2px dashed #DFE6E9;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--purple-dark);
+  }
+
+  .stat-num.weak {
+    color: var(--primary);
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    font-weight: bold;
+  }
+
+  .btn {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 16px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    text-align: center;
+    margin-bottom: 12px;
+    color: white;
+    position: relative;
+  }
+
+  .btn:active {
+    transform: translateY(4px);
+    box-shadow: none !important;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    box-shadow: 0 5px 0 var(--primary-dark);
+  }
+
+  .btn-secondary {
+    background: var(--secondary);
+    box-shadow: 0 5px 0 var(--secondary-dark);
+  }
+
+  .btn-accent {
+    background: var(--accent-dark);
+    color: var(--text);
+    box-shadow: 0 5px 0 #E1B12C;
+  }
+
+  .btn-purple {
+    background: var(--purple);
+    box-shadow: 0 5px 0 var(--purple-dark);
+  }
+
+  .btn-gray {
+    background: #B2BEC3;
+    box-shadow: 0 5px 0 #636E72;
+  }
+
+  .btn:disabled {
+    background: #DFE6E9;
+    color: #B2BEC3;
+    box-shadow: none;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .unit-select-area {
+    margin: 20px 0;
+    padding: 16px;
+    background: #FFF9E6;
+    border-radius: 16px;
+    border: 2px solid var(--accent);
+  }
+
+  .unit-select-area label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+    color: #D35400;
+  }
+
+  select, input, textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid #DFE6E9;
+    font-size: 1rem;
+    margin-bottom: 12px;
+    background: white;
+  }
+
+  select:focus, input:focus, textarea:focus {
+    outline: none;
+    border-color: var(--secondary);
+  }
+
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .badge {
+    background: var(--purple);
+    color: white;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: bold;
+  }
+
+  .combo-badge {
+    background: var(--accent-dark);
+    color: var(--text);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 900;
+    animation: pop 0.3s ease;
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 10px;
+    background: #DFE6E9;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--secondary);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  .question-card {
+    background: #F8F9FA;
+    border: 3px solid #E9ECEF;
+    border-radius: 18px;
+    padding: 20px;
+    margin-bottom: 20px;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .unit-tag {
+    font-size: 0.75rem;
+    color: var(--purple-dark);
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  .question-text {
+    font-size: 1.1rem;
+    font-weight: bold;
+    line-height: 1.6;
+  }
+
+  .choices-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .choice-btn {
+    background: white;
+    border: 3px solid #DFE6E9;
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+    box-shadow: 0 4px 0 #DFE6E9;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--secondary);
+    background: #F0FFF4;
+  }
+
+  .choice-btn.correct {
+    background: var(--correct) !important;
+    border-color: #00896E !important;
+    color: white !important;
+    box-shadow: 0 4px 0 #00896E !important;
+    animation: bounce 0.5s ease;
+  }
+
+  .choice-btn.wrong {
+    background: var(--wrong) !important;
+    border-color: #A02020 !important;
+    color: white !important;
+    box-shadow: 0 4px 0 #A02020 !important;
+    animation: shake 0.4s ease;
+  }
+
+  .feedback-area {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: 14px;
+    text-align: center;
+    display: none;
+  }
+
+  .feedback-area.show {
+    display: block;
+    animation: pop 0.3s ease;
+  }
+
+  .feedback-correct {
+    background: #E6FFFA;
+    border: 2px solid var(--correct);
+    color: #006652;
+  }
+
+  .feedback-wrong {
+    background: #FFF5F5;
+    border: 2px solid var(--wrong);
+    color: #9B2C2C;
+  }
+
+  .feedback-title {
+    font-size: 1.3rem;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+
+  .result-score {
+    text-align: center;
+    background: #FFF9E6;
+    padding: 24px;
+    border-radius: 20px;
+    border: 3px solid var(--accent);
+    margin-bottom: 20px;
+  }
+
+  .score-big {
+    font-size: 3rem;
+    font-weight: 900;
+    color: var(--primary);
+  }
+
+  .wrong-list {
+    margin: 16px 0;
+    max-height: 220px;
+    overflow-y: auto;
+    border: 2px solid #F1F2F6;
+    border-radius: 12px;
+    padding: 12px;
+  }
+
+  .wrong-item {
+    padding: 10px;
+    border-bottom: 1px solid #DFE6E9;
+  }
+
+  .wrong-item:last-child {
+    border-bottom: none;
+  }
+
+  .wrong-term {
+    font-weight: 900;
+    color: var(--primary);
+    font-size: 1rem;
+  }
+
+  .wrong-desc {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+
+  .word-list-container {
+    max-height: 250px;
+    overflow-y: auto;
+    margin-top: 16px;
+    border: 2px solid #DFE6E9;
+    border-radius: 12px;
+    padding: 8px;
+  }
+
+  .word-list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px;
+    border-bottom: 1px solid #F1F2F6;
+  }
+
+  .delete-btn {
+    background: #FF7675;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+    font-weight: bold;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  @keyframes bounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-8px); }
+    75% { transform: translateX(8px); }
+  }
+
+  @keyframes pop {
+    0% { transform: scale(0.8); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <h1>🧬 高校生物基礎 4択クエスト</h1>
+    <p>説明文を読んで正しい用語をゲットしよう！</p>
+  </header>
+
+  <!-- 1. ホーム画面 -->
+  <div id="home-screen" class="screen active">
+    <div class="stats-box">
+      <div class="stat-item">
+        <div class="stat-num" id="total-words-count">0</div>
+        <div class="stat-label">登録単語数</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num weak" id="weak-words-count">0</div>
+        <div class="stat-label">要復習（苦手）</div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz('all')">
+      🔥 全問ランダム出題（10問）
+    </button>
+
+    <button class="btn btn-accent" id="btn-review-mode" onclick="startQuiz('review')">
+      💪 間違えた問題だけ再挑戦（<span id="review-btn-count">0</span>問）
+    </button>
+
+    <div class="unit-select-area">
+      <label for="unit-selector">📚 単元を選んで挑戦する</label>
+      <select id="unit-selector">
+        <option value="生物の特徴">1. 生物の特徴</option>
+        <option value="遺伝子とその働き">2. 遺伝子とその働き</option>
+        <option value="生物の体内環境の維持">3. 生物の体内環境の維持</option>
+        <option value="生物の多様性と生態系">4. 生物の多様性と生態系</option>
+      </select>
+      <button class="btn btn-secondary" style="margin-bottom:0;" onclick="startQuiz('unit')">
+        この単元でスタート！
+      </button>
+    </div>
+
+    <button class="btn btn-purple" onclick="showScreen('add-screen')">
+      ✏️ 単語を追加・一覧を見る
+    </button>
+  </div>
+
+  <!-- 2. クイズ画面 -->
+  <div id="quiz-screen" class="screen">
+    <div class="quiz-header">
+      <span class="badge" id="quiz-progress-text">第 1 / 10 問</span>
+      <span class="combo-badge" id="combo-display" style="display:none;">🔥 2連続正解！</span>
+    </div>
+
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-bar"></div>
+    </div>
+
+    <div class="question-card">
+      <div class="unit-tag" id="q-unit">【単元】生物の特徴</div>
+      <div class="question-text" id="q-text">ここに問題文が表示されます。</div>
+    </div>
+
+    <div class="choices-grid" id="choices-container"></div>
+
+    <div class="feedback-area" id="feedback-box">
+      <div class="feedback-title" id="feedback-title">正解！🎉</div>
+      <div id="feedback-detail" style="margin-bottom: 12px; font-size: 0.95rem;"></div>
+      <button class="btn btn-secondary" style="margin-bottom:0;" onclick="nextQuestion()">
+        次の問題へ ➔
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. 結果画面 -->
+  <div id="result-screen" class="screen">
+    <div class="result-score">
+      <div style="font-weight:bold; color:#D35400; margin-bottom:4px;">クエスト結果</div>
+      <div class="score-big"><span id="res-correct">0</span> / <span id="res-total">0</span></div>
+      <div id="res-message" style="font-weight:bold; margin-top:8px;">ナイスファイト！</div>
+    </div>
+
+    <div id="result-wrong-section" style="display:none;">
+      <div style="font-weight:bold; color:var(--primary); font-size:0.95rem;">
+        ⚠️ 今回間違えた用語（苦手リストに追加済）
+      </div>
+      <div class="wrong-list" id="res-wrong-list"></div>
+      <button class="btn btn-primary" onclick="startQuiz('session-retry')">
+        🔥 間違えた問題だけもう一度解く！
+      </button>
+    </div>
+
+    <button class="btn btn-gray" onclick="goHome()">
+      🏠 ホーム画面に戻る
+    </button>
+  </div>
+
+  <!-- 4. 単語追加・一覧画面 -->
+  <div id="add-screen" class="screen">
+    <h2 style="font-size:1.15rem; margin-bottom:12px; color:var(--purple-dark);">✏️ 新しい用語を登録する</h2>
+
+    <label for="new-unit" style="font-size:0.85rem; font-weight:bold;">単元名</label>
+    <select id="new-unit">
+      <option value="生物の特徴">生物の特徴</option>
+      <option value="遺伝子とその働き">遺伝子とその働き</option>
+      <option value="生物の体内環境の維持">生物の体内環境の維持</option>
+      <option value="生物の多様性と生態系">生物の多様性と生態系</option>
+    </select>
+
+    <label for="new-term" style="font-size:0.85rem; font-weight:bold;">用語（正解になる言葉）</label>
+    <input type="text" id="new-term" placeholder="例：リボソーム">
+
+    <label for="new-desc" style="font-size:0.85rem; font-weight:bold;">説明文（問題文）</label>
+    <textarea id="new-desc" rows="3" placeholder="例：mRNAの塩基配列の情報をもとに、タンパク質を合成する場となる構造体。"></textarea>
+
+    <button class="btn btn-secondary" onclick="addNewWord()">
+      ＋ この単語を登録する
+    </button>
+
+    <h3 style="font-size:1rem; margin-top:20px; margin-bottom:8px;">📖 登録済みの単語一覧</h3>
+    <div class="word-list-container" id="registered-word-list"></div>
+
+    <button class="btn btn-gray" style="margin-top:16px;" onclick="goHome()">
+      戻る
+    </button>
+  </div>
+</div>
+
+<script>
+// 初期データ（学習指導要領解説「生物基礎」重要用語20選）
+const DEFAULT_WORDS = [
+  // 1. 生物の特徴
+  { id: 1, unit: "生物の特徴", term: "細胞", desc: "すべての生物の体をつくる基本単位であり、構造および機能の単位。" },
+  { id: 2, unit: "生物の特徴", term: "真核生物", desc: "核膜に包まれた明確な核をもち、ミトコンドリアなどの細胞小器官が発達している生物。" },
+  { id: 3, unit: "生物の特徴", term: "原核生物", desc: "明確な核をもたず、DNAが細胞質基質中に存在する生物。大腸菌やシアノバクテリアなどが該当する。" },
+  { id: 4, unit: "生物の特徴", term: "ミトコンドリア", desc: "酸素を用いて有機物を分解し、生命活動に必要なエネルギー（ATP）を取り出す呼吸の場となる細胞小器官。" },
+  { id: 5, unit: "生物の特徴", term: "葉緑体", desc: "植物細胞などにみられ、光エネルギーを利用して有機物を合成する光合成の場となる細胞小器官。" },
+  { id: 6, unit: "生物の特徴", term: "ATP（アデノシン三リン酸）", desc: "アデニン・リボース・3つのリン酸が結合した物質で、エネルギーの受け渡しをする「エネルギーの通貨」と呼ばれる。" },
+  { id: 7, unit: "生物の特徴", term: "酵素", desc: "生体内の化学反応を促進する触媒として働くタンパク質。特定の物質だけに作用する基質特異性をもつ。" },
+
+  // 2. 遺伝子とその働き
+  { id: 8, unit: "遺伝子とその働き", term: "DNA（デオキシリボ核酸）", desc: "遺伝子の本体である核酸。二重らせん構造をとり、A・T・G・Cの4種類の塩基配列によって遺伝情報を記録する。" },
+  { id: 9, unit: "遺伝子とその働き", term: "ゲノム", desc: "その生物が生命活動を営むために必要な1セットの遺伝情報全体。" },
+  { id: 10, unit: "遺伝子とその働き", term: "体細胞分裂", desc: "1つの母細胞が分裂して、同じ遺伝情報をもつ2つの娘細胞ができる分裂。生物の成長や組織の修復に関わる。" },
+  { id: 11, unit: "遺伝子とその働き", term: "転写", desc: "核内でDNAの塩基配列を鋳型として、相補的な塩基配列をもつmRNA（伝令RNA）が合成される過程。" },
+  { id: 12, unit: "遺伝子とその働き", term: "翻訳", desc: "リボソームにおいて、mRNAの塩基配列（コドン）の情報をもとにアミノ酸が配列され、タンパク質が合成される過程。" },
+
+  // 3. 生物の体内環境の維持
+  { id: 13, unit: "生物の体内環境の維持", term: "恒常性（ホメオスタシス）", desc: "外部環境が変化しても、体内の状態（体温・血糖濃度・体液の浸透圧など）を一定に保とうとする性質。" },
+  { id: 14, unit: "生物の体内環境の維持", term: "自律神経系", desc: "意志とは無関係に内臓や血管の働きを調節する神経系で、交感神経と副交感神経が拮抗的に働く。" },
+  { id: 15, unit: "生物の体内環境の維持", term: "ホルモン", desc: "内分泌腺から血液中に分泌され、特定の標的器官に運ばれて微量で生理作用を調節する物質。" },
+  { id: 16, unit: "生物の体内環境の維持", term: "インスリン", desc: "すい臓のランゲルハンス島B細胞から分泌され、細胞へのグルコース取り込みを促進して血糖濃度を下げる唯一のホルモン。" },
+  { id: 17, unit: "生物の体内環境の維持", term: "適応免疫（獲得免疫）", desc: "侵入した特定の異物（抗原）を認識し、リンパ球（T細胞やB細胞）が働いて排除する高度な免疫のしくみ。" },
+
+  // 4. 生物の多様性と生態系
+  { id: 18, unit: "生物の多様性と生態系", term: "バイオーム（生物群系）", desc: "ある地域に生息する植物や動物などの生物群集をまとめた単位。主に年平均気温と年降水量によって決まる。" },
+  { id: 19, unit: "生物の多様性と生態系", term: "遷移", desc: "ある場所に成立する植生が、時間の経過とともに別の植生へと移り変わっていく現象。" },
+  { id: 20, unit: "生物の多様性と生態系", term: "生態系", desc: "ある地域に生息するすべての生物群集と、それを取り巻く光・水・大気・土壌などの非生物的環境をまとめたシステム。" }
+];
+
+// アプリの状態管理
+let words = [];
+let weakIds = [];
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let combo = 0;
+let sessionWrongWords = [];
+let isAnswered = false;
+
+// 初期化
+function init() {
+  const savedWords = localStorage.getItem('bio_quiz_words');
+  const savedWeak = localStorage.getItem('bio_quiz_weak');
+
+  if (savedWords) {
+    words = JSON.parse(savedWords);
+  } else {
+    words = [...DEFAULT_WORDS];
+    saveWords();
+  }
+
+  if (savedWeak) {
+    weakIds = JSON.parse(savedWeak);
+  }
+
+  updateHomeStats();
+}
+
+function saveWords() {
+  localStorage.setItem('bio_quiz_words', JSON.stringify(words));
+}
+
+function saveWeakIds() {
+  localStorage.setItem('bio_quiz_weak', JSON.stringify(weakIds));
+}
+
+function showScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  if (screenId === 'add-screen') {
+    renderWordList();
+  }
+}
+
+function goHome() {
+  updateHomeStats();
+  showScreen('home-screen');
+}
+
+function updateHomeStats() {
+  weakIds = weakIds.filter(id => words.some(w => w.id === id));
+  saveWeakIds();
+
+  document.getElementById('total-words-count').textContent = words.length;
+  document.getElementById('weak-words-count').textContent = weakIds.length;
+  document.getElementById('review-btn-count').textContent = weakIds.length;
+
+  const reviewBtn = document.getElementById('btn-review-mode');
+  if (weakIds.length === 0) {
+    reviewBtn.disabled = true;
+    reviewBtn.innerHTML = '✨ 苦手な問題はありません！';
+  } else {
+    reviewBtn.disabled = false;
+    reviewBtn.innerHTML = `💪 間違えた問題だけ再挑戦（${weakIds.length}問）`;
+  }
+}
+
+// 配列シャッフル関数
+function shuffle(array) {
+  const arr = [...array];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+// クイズ開始
+function startQuiz(mode) {
+  if (words.length < 4) {
+    alert("4択クイズを作るには、最低4つ以上の単語登録が必要です！");
+    return;
+  }
+
+  let pool = [];
+  if (mode === 'all') {
+    pool = shuffle(words).slice(0, 10);
+  } else if (mode === 'unit') {
+    const selectedUnit = document.getElementById('unit-selector').value;
+    pool = shuffle(words.filter(w => w.unit === selectedUnit));
+    if (pool.length === 0) {
+      alert("この単元にはまだ単語が登録されていません。");
+      return;
+    }
+  } else if (mode === 'review') {
+    pool = shuffle(words.filter(w => weakIds.includes(w.id)));
+  } else if (mode === 'session-retry') {
+    pool = shuffle([...sessionWrongWords]);
+  }
+
+  currentQuestions = pool;
+  currentIndex = 0;
+  score = 0;
+  combo = 0;
+  sessionWrongWords = [];
+
+  showScreen('quiz-screen');
+  renderQuestion();
+}
+
+// 問題表示
+function renderQuestion() {
+  isAnswered = false;
+  const q = currentQuestions[currentIndex];
+
+  document.getElementById('quiz-progress-text').textContent = `第 ${currentIndex + 1} / ${currentQuestions.length} 問`;
+  const progressPercent = (currentIndex / currentQuestions.length) * 100;
+  document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+
+  const comboEl = document.getElementById('combo-display');
+  if (combo >= 2) {
+    comboEl.style.display = 'inline-block';
+    comboEl.textContent = `🔥 ${combo}連続正解！`;
+  } else {
+    comboEl.style.display = 'none';
+  }
+
+  document.getElementById('q-unit').textContent = `【単元】${q.unit}`;
+  document.getElementById('q-text').textContent = q.desc;
+
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-area';
+
+  const otherWords = words.filter(w => w.id !== q.id);
+  const dummies = shuffle(otherWords).slice(0, 3);
+  const choices = shuffle([q, ...dummies]);
+
+  const container = document.getElementById('choices-container');
+  container.innerHTML = '';
+
+  choices.forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice.term;
+    btn.onclick = () => checkAnswer(choice, q, btn);
+    container.appendChild(btn);
+  });
+}
+
+// 回答チェック
+function checkAnswer(selected, correctWord, clickedBtn) {
+  if (isAnswered) return;
+  isAnswered = true;
+
+  const allBtns = document.querySelectorAll('.choice-btn');
+  allBtns.forEach(b => b.disabled = true);
+
+  const fb = document.getElementById('feedback-box');
+  const fbTitle = document.getElementById('feedback-title');
+  const fbDetail = document.getElementById('feedback-detail');
+
+  if (selected.id === correctWord.id) {
+    clickedBtn.classList.add('correct');
+    score++;
+    combo++;
+    fb.className = 'feedback-area feedback-correct show';
+    fbTitle.textContent = combo >= 3 ? `大正解！！🔥 (${combo}連続)` : '正解！🎉';
+    fbDetail.textContent = `「${correctWord.term}」バッチリ覚えているね！`;
+
+    if (weakIds.includes(correctWord.id)) {
+      weakIds = weakIds.filter(id => id !== correctWord.id);
+      saveWeakIds();
+      fbDetail.textContent += ' ✨ 苦手リストから解除しました！';
+    }
+  } else {
+    clickedBtn.classList.add('wrong');
+    combo = 0;
+
+    allBtns.forEach(b => {
+      if (b.textContent === correctWord.term) {
+        b.classList.add('correct');
+      }
+    });
+
+    fb.className = 'feedback-area feedback-wrong show';
+    fbTitle.textContent = 'おしい！ざんねん…💦';
+    fbDetail.innerHTML = `正解は <strong>「${correctWord.term}」</strong> です！復習リストに追加しました。`;
+
+    if (!weakIds.includes(correctWord.id)) {
+      weakIds.push(correctWord.id);
+      saveWeakIds();
+    }
+
+    if (!sessionWrongWords.some(w => w.id === correctWord.id)) {
+      sessionWrongWords.push(correctWord);
+    }
+  }
+}
+
+// 次の問題へ
+function nextQuestion() {
+  currentIndex++;
+  if (currentIndex < currentQuestions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+// 結果画面表示
+function showResult() {
+  document.getElementById('progress-bar').style.width = '100%';
+  showScreen('result-screen');
+
+  document.getElementById('res-correct').textContent = score;
+  document.getElementById('res-total').textContent = currentQuestions.length;
+
+  const rate = score / currentQuestions.length;
+  const msgEl = document.getElementById('res-message');
+  if (rate === 1) {
+    msgEl.textContent = '🏆 パーフェクト！生物基礎マスターだ！';
+  } else if (rate >= 0.7) {
+    msgEl.textContent = '🎉 素晴らしい成績！あと少しで完璧！';
+  } else {
+    msgEl.textContent = '💪 間違えた問題を復習してレベルアップしよう！';
+  }
+
+  const wrongSec = document.getElementById('result-wrong-section');
+  const wrongListEl = document.getElementById('res-wrong-list');
+
+  if (sessionWrongWords.length > 0) {
+    wrongSec.style.display = 'block';
+    wrongListEl.innerHTML = '';
+    sessionWrongWords.forEach(w => {
+      const div = document.createElement('div');
+      div.className = 'wrong-item';
+      div.innerHTML = `<div class="wrong-term">・${w.term}</div><div class="wrong-desc">${w.desc}</div>`;
+      wrongListEl.appendChild(div);
+    });
+  } else {
+    wrongSec.style.display = 'none';
+  }
+}
+
+// 新規単語の追加
+function addNewWord() {
+  const unit = document.getElementById('new-unit').value;
+  const term = document.getElementById('new-term').value.trim();
+  const desc = document.getElementById('new-desc').value.trim();
+
+  if (!term || !desc) {
+    alert('「用語」と「説明文」の両方を入力してください！');
+    return;
+  }
+
+  const newWord = {
+    id: Date.now(),
+    unit: unit,
+    term: term,
+    desc: desc
+  };
+
+  words.unshift(newWord);
+  saveWords();
+
+  document.getElementById('new-term').value = '';
+  document.getElementById('new-desc').value = '';
+
+  alert(`「${term}」を登録しました！`);
+  renderWordList();
+}
+
+// 登録単語一覧の描画
+function renderWordList() {
+  const listEl = document.getElementById('registered-word-list');
+  listEl.innerHTML = '';
+
+  words.forEach(w => {
+    const item = document.createElement('div');
+    item.className = 'word-list-item';
+    item.innerHTML = `
+      <div style="padding-right:8px;">
+        <div style="font-size:0.75rem; color:var(--purple-dark); font-weight:bold;">${w.unit}</div>
+        <div style="font-weight:bold;">${w.term}</div>
+        <div style="font-size:0.8rem; color:var(--text-light);">${w.desc}</div>
+      </div>
+      <button class="delete-btn" onclick="deleteWord(${w.id})">削除</button>
+    `;
+    listEl.appendChild(item);
+  });
+}
+
+// 単語削除
+function deleteWord(id) {
+  if (words.length <= 4) {
+    alert('4択クイズを維持するため、単語は最低4つ必要です！');
+    return;
+  }
+  if (confirm('この単語を削除してもよろしいですか？')) {
+    words = words.filter(w => w.id !== id);
+    saveWords();
+    renderWordList();
+  }
+}
+
+// アプリ起動
+init();
+</script>
+</body>
+</html>
